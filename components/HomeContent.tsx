@@ -49,7 +49,7 @@ const ISSUES: Issue[] = [
   },
 ];
 
-export default function HomeContent({ userEmail }: { userEmail: string }) {
+export default function HomeContent() {
   const [query, setQuery] = useState("");
   const router = useRouter();
 
@@ -66,7 +66,7 @@ export default function HomeContent({ userEmail }: { userEmail: string }) {
   return (
     <div>
       <div style={styles.hero}>
-        <h1 style={styles.heroTitle}>How can we help, {userEmail.split("@")[0]}?</h1>
+        <h1 style={styles.heroTitle}>How can we help</h1>
         <p style={styles.heroSub}>Search common issues, or browse by section above.</p>
         <div style={styles.searchWrap}>
           <span style={styles.searchIcon}>&#128269;</span>

@@ -9,17 +9,16 @@ type Bug = {
   jiraProjectId: string | null;
   jiraIssueTypeId: string | null;
   // Optional — Jira accountId of who this ticket should be assigned to.
-  // Leave undefined if it should go in unassigned.
   jiraAssigneeId?: string;
-  // Optional — plain text labels to attach (e.g. ["github"])
+  // Optional — plain text labels to attach
   jiraLabels?: string[];
   // Optional — value for the "Effort" custom field on projects that have it
   jiraEffortId?: string;
-  // Path to a logo file in /public/logos — falls back to an initial if missing
-  //logo: string;
+  // Path to an icon in /public/bug-icons
+  icon: string;
 };
 
-// Your Jira Cloud domain — same for every app, only the project/issue type differ.
+// Your Jira Cloud domain — same for every category, only the project/issue type differ.
 const JIRA_DOMAIN = "https://dischem-it.atlassian.net";
 
 const BUGS: Bug[] = [
@@ -27,113 +26,103 @@ const BUGS: Bug[] = [
     id: "cart",
     name: "Cart",
     description: "",
-    jiraProjectId: "11609",
-    jiraIssueTypeId: "11188",
-    //logo: "/logos/claude.png",
+    jiraProjectId: "13332",
+    jiraIssueTypeId: "12184",
+    icon: "/bug-icons/cart.png",
   },
   {
     id: "payment",
     name: "Payment",
     description: "",
-    jiraProjectId: "11609",
-    jiraIssueTypeId: "11188",
-    //logo: "/logos/confluence.png",
+    jiraProjectId: "13332",
+    jiraIssueTypeId: "12184",
+    icon: "/bug-icons/payment.png",
   },
   {
     id: "login",
     name: "Login",
     description: "",
-    jiraProjectId: "11609",
-    jiraIssueTypeId: "11188",
-    //logo: "/logos/jira.png",
+    jiraProjectId: "13332",
+    jiraIssueTypeId: "12184",
+    icon: "/bug-icons/login.png",
   },
   {
     id: "sign-up",
     name: "Sign Up",
     description: "",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
-    //logo: "/logos/sap-cc.png",
-  },
-  /*{
-    id: "sap",
-    name: "SAP",
-    description: "Request access, or log an issue with SAP.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
-    logo: "/logos/sap.png",
+    jiraProjectId: "13332",
+    jiraIssueTypeId: "12184",
+    icon: "/bug-icons/signup.png",
   },
   {
-    id: "github",
-    name: "GitHub",
-    description: "Request access, or log an issue with GitHub.",
-    jiraProjectId: "11279",
-    jiraIssueTypeId: "10005",
-    jiraAssigneeId: "712020:2a1881e5-67fb-4461-8b2e-03aa4d0c5d9d", // Yusuf Kaka
-    jiraLabels: ["github"],
-    jiraEffortId: "11803", // "Small"
-    logo: "/logos/github.png",
+    id: "script-upload",
+    name: "Script Upload",
+    description: "",
+    jiraProjectId: "11738",
+    jiraIssueTypeId: "10007",
+    icon: "/bug-icons/script-upload.png",
   },
   {
-    id: "testflight",
-    name: "TestFlight",
-    description: "Request access, or log an issue with TestFlight.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
-    logo: "/logos/testflight.png",
+    id: "address-core",
+    name: "Address / Delivery (Core)",
+    description: "",
+    jiraProjectId: "11278",
+    jiraIssueTypeId: "10007",
+    icon: "/bug-icons/address-core.png",
   },
   {
-    id: "fitbit-tool",
-    name: "Fitbit Tool",
-    description: "Request access, or log an issue with the Fitbit tool.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
-    logo: "/logos/fitbit-tool.png",
+    id: "address-pay-fulfill",
+    name: "Address / Delivery (Pay & Fulfill)",
+    description: "",
+    jiraProjectId: "11705",
+    jiraIssueTypeId: "10007",
+    icon: "/bug-icons/address-payfulfill.png",
   },
   {
-    id: "miro",
-    name: "Miro",
-    description: "Request access, or log an issue with Miro.",
-    jiraProjectId: "11609",
-    jiraIssueTypeId: "11188",
-    logo: "/logos/miro.png",
+    id: "address-health",
+    name: "Address / Delivery (Health)",
+    description: "",
+    jiraProjectId: "11738",
+    jiraIssueTypeId: "10007",
+    icon: "/bug-icons/address-health.png",
   },
   {
-    id: "chatgpt",
-    name: "ChatGPT",
-    description: "Request access, or log an issue with ChatGPT.",
-    jiraProjectId: "11609",
-    jiraIssueTypeId: "11188",
-    logo: "/logos/chatgpt.png",
+    id: "clinic-booking-app",
+    name: "Clinic Booking (App)",
+    description: "",
+    jiraProjectId: "11738",
+    jiraIssueTypeId: "10007",
+    icon: "/bug-icons/clinic-app.png",
   },
   {
-    id: "concur",
-    name: "Concur",
-    description: "Request access, or log an issue with Concur.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
-    logo: "/logos/concur.png",
+    id: "clinic-booking-in-store",
+    name: "Clinic Booking (In-Store)",
+    description: "",
+    jiraProjectId: "14398",
+    jiraIssueTypeId: "10007",
+    icon: "/bug-icons/clinic-instore.png",
   },
   {
-    id: "heat",
-    name: "HEAT",
-    description: "Request access, or log an issue with HEAT.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
-    logo: "/logos/heat.png",
+    id: "store-locator",
+    name: "Store Locator / Map",
+    description: "",
+    jiraProjectId: "11278",
+    jiraIssueTypeId: "10007",
+    icon: "/bug-icons/store-locator.png",
   },
   {
-    id: "success-factors",
-    name: "Success Factors",
-    description: "Request access, or log an issue with Success Factors.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
-    logo: "/logos/success-factors.png",
-  },*/
+    id: "better-rewards",
+    name: "Better Rewards",
+    description: "",
+    jiraProjectId: "10054",
+    jiraIssueTypeId: "11308",
+    icon: "/bug-icons/better-rewards.png",
+  },
 ];
 
 const PRIORITY_MEDIUM = "3"; // from /rest/api/3/priority — "Medium"
 const CATEGORY_SOFTWARE = "11470"; // customfield_11501 option — "Software"
+const FLAGGED_IMPEDIMENT = "10019"; // customfield_10021 option — "Impediment"
 
 function todayAsJiraDate(): string {
   const d = new Date();
@@ -147,7 +136,7 @@ function buildJiraUrl(bug: Bug): string {
   const params = new URLSearchParams({
     pid: bug.jiraProjectId as string,
     issuetype: bug.jiraIssueTypeId as string,
-    summary: `Access request: ${bug.name}`,
+    summary: `Bug report: ${bug.name}`,
     description: bug.description,
     priority: PRIORITY_MEDIUM,
   });
@@ -155,6 +144,11 @@ function buildJiraUrl(bug: Bug): string {
   // "Start date" (customfield_10015) has shown up under the same ID on
   // both projects we've checked so far — safe to always send it.
   params.set("customfield_10015", todayAsJiraDate());
+
+  // "Flagged" (customfield_10021) — same field ID across every project we
+  // checked, so it's safe to set unconditionally. All bug reports from the
+  // Help Desk are treated as blocking by default.
+  params.set("customfield_10021", FLAGGED_IMPEDIMENT);
 
   // "Category" is specific to the XBL IT Requests project.
   if (bug.jiraProjectId === "11609") {
@@ -179,7 +173,7 @@ function buildJiraUrl(bug: Bug): string {
   return `${JIRA_DOMAIN}/secure/CreateIssueDetails!init.jspa?${params.toString()}`;
 }
 
-function handleRequestAccess(bug: Bug) {
+function handleLogBug(bug: Bug) {
   if (!bug.jiraProjectId || !bug.jiraIssueTypeId) {
     alert(
       `The Jira link for "${bug.name}" isn't set up yet — project/issue type IDs are still missing.`
@@ -195,90 +189,121 @@ export default function BugloggingGrid() {
     <main style={styles.main}>
       <h1 style={styles.title}>Bug Logging</h1>
       <p style={styles.desc}>
-        Click a bug below to start a Jira ticket for it. Most fields will be
-        pre-filled — you'll just need to add a description.
+        Click a category below to start a Jira bug ticket for it. Most
+        fields will be pre-filled — you'll just need to add a description.
       </p>
 
       <div style={styles.grid}>
         {BUGS.map((bug) => (
-          <div key={bug.id} style={styles.card}>
-            <div style={styles.logoWrap}>
+          <div key={bug.id} className="bug-card" style={styles.card}>
+            <div style={styles.iconBackdrop}>
               <img
-                //src={bug.logo}
-                alt={`${bug.name} logo`}
-                style={styles.logoImg}
+                src={bug.icon}
+                alt={`${bug.name} icon`}
+                style={styles.icon}
                 onError={(e) => {
-                  // Logo file not found yet — hide the broken image and
-                  // show the fallback initial badge instead.
                   const img = e.currentTarget;
                   img.style.display = "none";
                   const fallback = img.nextElementSibling as HTMLElement | null;
                   if (fallback) fallback.style.display = "flex";
                 }}
               />
-              <div style={styles.logoFallback}>{bug.name.charAt(0)}</div>
+              <div style={{ ...styles.logoFallback, display: "none" }}>
+                {bug.name.charAt(0)}
+              </div>
             </div>
             <h3 style={styles.cardTitle}>{bug.name}</h3>
-            <p style={styles.cardDesc}>{bug.description}</p>
+            {bug.description ? (
+              <p style={styles.cardDesc}>{bug.description}</p>
+            ) : (
+              <div style={styles.cardDescSpacer} />
+            )}
             <button
+              className="bug-button"
               style={
                 bug.jiraProjectId && bug.jiraIssueTypeId
                   ? styles.button
                   : styles.buttonPending
               }
-              onClick={() => handleRequestAccess(bug)}
+              onClick={() => handleLogBug(bug)}
             >
               {bug.jiraProjectId && bug.jiraIssueTypeId
-                ? "Request Access"
-                : "Request Access (not linked yet)"}
+                ? "Log Bug"
+                : "Log Bug (not linked yet)"}
             </button>
           </div>
         ))}
       </div>
+
+      <style>{`
+        .bug-card {
+          transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .bug-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 10px 24px rgba(22, 60, 54, 0.10);
+          border-color: #C9D6D1;
+        }
+        .bug-button {
+          transition: background 0.15s ease, opacity 0.15s ease;
+        }
+        .bug-button:hover {
+          opacity: 0.88;
+        }
+      `}</style>
     </main>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
   main: {
-    maxWidth: 1040,
+    maxWidth: 1080,
     margin: "0 auto",
     padding: "56px 32px 80px",
   },
   title: {
-    fontSize: 28,
+    fontSize: 30,
+    fontWeight: 700,
     marginBottom: 10,
+    color: "#12241F",
+    letterSpacing: "-0.01em",
   },
   desc: {
     color: "#55606C",
     fontSize: 14.5,
-    marginBottom: 32,
+    marginBottom: 36,
     maxWidth: 560,
+    lineHeight: 1.5,
   },
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-    gap: 16,
+    gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))",
+    gap: 18,
   },
   card: {
     background: "#fff",
     border: "1px solid #E1E5EA",
-    borderRadius: 10,
-    padding: 20,
+    borderRadius: 14,
+    padding: "22px 20px",
     display: "flex",
     flexDirection: "column",
+    boxShadow: "0 1px 2px rgba(22, 60, 54, 0.04)",
   },
-  logoWrap: {
-    width: 44,
-    height: 44,
-    marginBottom: 14,
+  iconBackdrop: {
+    width: 88,
+    height: 88,
+    borderRadius: "50%",
+    background: "radial-gradient(circle at 35% 30%, #EEF5F1 0%, #E3EDE7 100%)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
     position: "relative",
   },
-  logoImg: {
-    width: 44,
-    height: 44,
+  icon: {
+    width: 56,
+    height: 56,
     objectFit: "contain",
-    borderRadius: 8,
   },
   logoFallback: {
     width: 44,
@@ -288,16 +313,15 @@ const styles: Record<string, React.CSSProperties> = {
     color: "#fff",
     fontSize: 17,
     fontWeight: 700,
-    display: "none",
+    display: "flex",
     alignItems: "center",
     justifyContent: "center",
     position: "absolute",
-    top: 0,
-    left: 0,
   },
   cardTitle: {
     fontSize: 15.5,
-    marginBottom: 8,
+    fontWeight: 600,
+    marginBottom: 6,
     color: "#163C36",
   },
   cardDesc: {
@@ -305,25 +329,30 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 13.5,
     marginBottom: 16,
     flexGrow: 1,
+    lineHeight: 1.4,
+  },
+  cardDescSpacer: {
+    flexGrow: 1,
+    marginBottom: 6,
   },
   button: {
     background: "#163C36",
     color: "#fff",
     border: "none",
-    borderRadius: 8,
-    padding: "10px 14px",
+    borderRadius: 999,
+    padding: "10px 16px",
     fontSize: 13.5,
-    fontWeight: 500,
+    fontWeight: 600,
     cursor: "pointer",
   },
   buttonPending: {
     background: "#fff",
     color: "#163C36",
     border: "1px solid #163C36",
-    borderRadius: 8,
-    padding: "10px 14px",
+    borderRadius: 999,
+    padding: "10px 16px",
     fontSize: 13.5,
-    fontWeight: 500,
+    fontWeight: 600,
     cursor: "pointer",
   },
 };

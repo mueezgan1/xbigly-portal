@@ -2,7 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BugloggingGrid from "@/components/BugloggingGrid";
 
-export default function BugloggingPage() {
+export default function HomePage() {
     return (
         <div> 
          <Navbar />

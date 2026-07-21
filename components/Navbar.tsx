@@ -4,13 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
+  { label: "Home", href: "/home" },
   { label: "IT Support", href: "/it-support" },
   { label: "Self-Onboarding", href: "/self-onboarding" },
   { label: "Access", href: "/app-access" },
-  { label: "Bigly Naughts", href: "/bigly-naughts" },
   { label: "Bug Logging", href: "/bug-logging"},
-  { label: "Finance", href: "/finance" },
 ];
 
 export default function Navbar() {
