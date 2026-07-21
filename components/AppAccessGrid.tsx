@@ -8,6 +8,13 @@ type App = {
   // until we've confirmed the prefill link works for that project.
   jiraProjectId: string | null;
   jiraIssueTypeId: string | null;
+  // Optional — Jira accountId of who this ticket should be assigned to.
+  // Leave undefined if it should go in unassigned.
+  jiraAssigneeId?: string;
+  // Optional — plain text labels to attach (e.g. ["github"])
+  jiraLabels?: string[];
+  // Optional — value for the "Effort" custom field on projects that have it
+  jiraEffortId?: string;
   // Path to a logo file in /public/logos — falls back to an initial if missing
   logo: string;
 };
@@ -20,22 +27,22 @@ const APPS: App[] = [
     id: "claude",
     name: "Claude",
     description: "Request access, or log an issue with Claude.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
+    jiraProjectId: "11609",
+    jiraIssueTypeId: "11188",
     logo: "/logos/claude.png",
   },
   {
     id: "confluence",
     name: "Confluence",
     description: "Request access, or log an issue with Confluence.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
+    jiraProjectId: "11609",
+    jiraIssueTypeId: "11188",
     logo: "/logos/confluence.png",
   },
   {
     id: "jira",
     name: "Jira",
-    description: "Request access, or log an issue with Jira.",
+    description: "Please review my account and grant me access to Jira.",
     jiraProjectId: "11609",
     jiraIssueTypeId: "11188",
     logo: "/logos/jira.png",
@@ -60,8 +67,11 @@ const APPS: App[] = [
     id: "github",
     name: "GitHub",
     description: "Request access, or log an issue with GitHub.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
+    jiraProjectId: "11279",
+    jiraIssueTypeId: "10005",
+    jiraAssigneeId: "712020:2a1881e5-67fb-4461-8b2e-03aa4d0c5d9d", // Yusuf Kaka
+    jiraLabels: ["github"],
+    jiraEffortId: "11803", // "Small"
     logo: "/logos/github.png",
   },
   {
@@ -84,16 +94,16 @@ const APPS: App[] = [
     id: "miro",
     name: "Miro",
     description: "Request access, or log an issue with Miro.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
+    jiraProjectId: "11609",
+    jiraIssueTypeId: "11188",
     logo: "/logos/miro.png",
   },
   {
     id: "chatgpt",
     name: "ChatGPT",
     description: "Request access, or log an issue with ChatGPT.",
-    jiraProjectId: null,
-    jiraIssueTypeId: null,
+    jiraProjectId: "11609",
+    jiraIssueTypeId: "11188",
     logo: "/logos/chatgpt.png",
   },
   {
@@ -122,12 +132,50 @@ const APPS: App[] = [
   },
 ];
 
+const PRIORITY_MEDIUM = "3"; // from /rest/api/3/priority — "Medium"
+const CATEGORY_SOFTWARE = "11470"; // customfield_11501 option — "Software"
+
+function todayAsJiraDate(): string {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 function buildJiraUrl(app: App): string {
   const params = new URLSearchParams({
     pid: app.jiraProjectId as string,
     issuetype: app.jiraIssueTypeId as string,
     summary: `Access request: ${app.name}`,
+    description: app.description,
+    priority: PRIORITY_MEDIUM,
   });
+
+  // "Start date" (customfield_10015) has shown up under the same ID on
+  // both projects we've checked so far — safe to always send it.
+  params.set("customfield_10015", todayAsJiraDate());
+
+  // "Category" is specific to the XBL IT Requests project.
+  if (app.jiraProjectId === "11609") {
+    params.set("customfield_11501", CATEGORY_SOFTWARE);
+  }
+
+  if (app.jiraAssigneeId) {
+    params.set("assignee", app.jiraAssigneeId);
+  }
+
+  if (app.jiraLabels && app.jiraLabels.length > 0) {
+    for (const label of app.jiraLabels) {
+      params.append("labels", label);
+    }
+  }
+
+  // "Effort" is specific to the Shopper project (customfield_11768).
+  if (app.jiraProjectId === "11279" && app.jiraEffortId) {
+    params.set("customfield_11768", app.jiraEffortId);
+  }
+
   return `${JIRA_DOMAIN}/secure/CreateIssueDetails!init.jspa?${params.toString()}`;
 }
 

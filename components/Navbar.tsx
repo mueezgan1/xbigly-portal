@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { label: "Self-Onboarding", href: "/self-onboarding" },
   { label: "Access", href: "/app-access" },
   { label: "Bigly Naughts", href: "/bigly-naughts" },
+  { label: "Bug Logging", href: "/bug-logging"},
   { label: "Finance", href: "/finance" },
 ];
 
