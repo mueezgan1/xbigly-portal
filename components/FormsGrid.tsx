@@ -4,7 +4,6 @@ type FormDoc = {
   id: string;
   name: string;
   description: string;
-  // Path to the blank PDF in /public/forms — null until we have the real file
   downloadUrl: string | null;
   recipientEmail: string;
 };
@@ -16,8 +15,7 @@ const FORMS: FormDoc[] = [
     description:
       "Fill in, sign, and return this form to request VPN access.",
     downloadUrl: "/forms/vpn-policy.pdf",
-    // TESTING — swap back to "zola.jiya@dischem.co.za" once confirmed working
-    recipientEmail: "mueez.gani@xbiglylabs.co.za",
+    recipientEmail: "zola.jiya@dischem.co.za",
   },
   {
     id: "notebook-policy",
@@ -25,8 +23,7 @@ const FORMS: FormDoc[] = [
     description:
       "Fill in, sign, and return this form if you've been issued a company laptop.",
     downloadUrl: "/forms/notebook-policy.pdf",
-    // TESTING — swap back to "it@xbiglylabs.co.za" once confirmed working
-    recipientEmail: "mueez.gani@xbiglylabs.co.za",
+    recipientEmail: "it@xbiglylabs.co.za",
   },
 ];
 
