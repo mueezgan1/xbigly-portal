@@ -64,22 +64,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
 
 type Feature = {
   id: string;
   name: string;
   icon: LucideIcon;
   description: string;
-  // Jira project ID and issue type ID — null means "not linked yet".
   jiraProjectId: string | null;
   jiraIssueTypeId: string | null;
   jiraAssigneeId?: string;
   jiraLabels?: string[];
   jiraEffortId?: string;
-  // Override the default problem-type list for this specific feature.
   problemTypes?: string[];
 };
 
@@ -120,14 +115,9 @@ const STEP_LABELS: Record<WizardStep, string> = {
   review: "Review",
 };
 
-// ---------------------------------------------------------------------------
-// Jira config (unchanged behaviour from the previous flat version)
-// ---------------------------------------------------------------------------
 
 const JIRA_DOMAIN = "https://dischem-it.atlassian.net";
 
-// XBL IT Requests project — used as a sensible catch-all for areas that
-// don't have their own dedicated Jira project mapped yet.
 const IT_REQUESTS_PROJECT = "11609";
 const IT_REQUESTS_ISSUETYPE = "11188";
 
@@ -150,10 +140,6 @@ function todayAsJiraDate(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-// ---------------------------------------------------------------------------
-// Step 3 — default problem types (used unless a feature overrides them)
-// ---------------------------------------------------------------------------
-
 const DEFAULT_PROBLEM_TYPES = [
   "Doesn't load",
   "Application crashed",
@@ -174,9 +160,6 @@ const DEFAULT_PROBLEM_TYPES = [
   "Other",
 ];
 
-// ---------------------------------------------------------------------------
-// Step 4 — platform (optional)
-// ---------------------------------------------------------------------------
 
 const PLATFORMS = [
   "Android",
@@ -188,15 +171,7 @@ const PLATFORMS = [
   "In Store Kiosk",
 ];
 
-// ---------------------------------------------------------------------------
-// Step 5 — severity (optional)
-// ---------------------------------------------------------------------------
-
 const SEVERITIES = ["Critical", "High", "Medium", "Low"];
-
-// ---------------------------------------------------------------------------
-// Data model — Business Area → Feature
-// ---------------------------------------------------------------------------
 
 const BUSINESS_AREAS: BusinessArea[] = [
   {
@@ -352,11 +327,6 @@ const BUSINESS_AREAS: BusinessArea[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Jira URL building — same fields/logic as the previous flat version, just
-// fed by the wizard's collected answers instead of a single static object.
-// ---------------------------------------------------------------------------
-
 type WizardAnswers = {
   problem: string | null;
   platform: string | null;
@@ -495,6 +465,7 @@ export default function BugloggingGrid() {
 
   return (
     <main style={styles.main}>
+      <span style={styles.eyebrow}>Jira Code Assistant</span>
       <h1 style={styles.title}>Bug Logging</h1>
       <p style={styles.desc}>
         Work through a few quick questions and we'll route this to the right
@@ -504,6 +475,19 @@ export default function BugloggingGrid() {
       <ProgressBar currentIndex={stepIndex} />
 
       <div style={styles.stepBody} key={step}>
+        <div style={styles.stepHeading}>
+          <span style={styles.stepNumber}>Step {stepIndex + 1} of {STEP_ORDER.length}</span>
+          <h2 style={styles.stepTitle}>{STEP_LABELS[step]}</h2>
+          <p style={styles.stepHint}>
+            {step === "area" && "Which part of the business is affected?"}
+            {step === "feature" && `Choose the feature in ${selectedArea?.name ?? "this area"}.`}
+            {step === "problem" && "Select the option that best describes the issue."}
+            {step === "platform" && "Where did you experience the issue?"}
+            {step === "severity" && "How much is this affecting users or operations?"}
+            {step === "description" && "Add the details the team needs to investigate."}
+            {step === "review" && "Check the information before opening Jira."}
+          </p>
+        </div>
         {step === "area" && (
           <CardGrid>
             {BUSINESS_AREAS.map((area) => (
@@ -631,16 +615,47 @@ export default function BugloggingGrid() {
       </div>
 
       <style>{`
+        * {
+          box-sizing: border-box;
+        }
+        body {
+          margin: 0;
+          background: #f5f7f6;
+        }
+        button, input, textarea {
+          font: inherit;
+        }
         .icon-card {
-          transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
         }
         .icon-card:hover {
           transform: translateY(-3px);
-          box-shadow: 0 10px 24px rgba(22, 60, 54, 0.10);
-          border-color: #C9D6D1;
+          box-shadow: 0 14px 34px rgba(18, 36, 31, 0.09);
+          border-color: #b8c7c1;
         }
         .choice-btn:hover {
-          background: #EAF1EE;
+          background: #f3f7f5 !important;
+          border-color: #afc2ba !important;
+          transform: translateY(-1px);
+        }
+        button:focus-visible, input:focus-visible, textarea:focus-visible {
+          outline: 3px solid rgba(185, 120, 32, 0.28);
+          outline-offset: 2px;
+        }
+        input:focus, textarea:focus {
+          border-color: #6b8b80 !important;
+          box-shadow: 0 0 0 4px rgba(22, 60, 54, 0.09);
+        }
+        @media (max-width: 700px) {
+          .bug-progress-label {
+            display: none;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            transition: none !important;
+            animation: none !important;
+          }
         }
       `}</style>
     </main>
@@ -663,6 +678,7 @@ function ProgressBar({ currentIndex }: { currentIndex: number }) {
             }}
           />
           <span
+            className="bug-progress-label"
             style={{
               ...styles.progressLabel,
               color: i <= currentIndex ? "#163C36" : "#9AA6A1",
@@ -796,30 +812,49 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 
 const styles: Record<string, React.CSSProperties> = {
   main: {
-    maxWidth: 1080,
+    maxWidth: 1120,
     margin: "0 auto",
-    padding: "56px 32px 80px",
+    minHeight: "100vh",
+    padding: "64px 32px 88px",
+    color: "#12241F",
+    fontFamily:
+      'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  },
+  eyebrow: {
+    display: "block",
+    marginBottom: 10,
+    color: "#B66E14",
+    fontSize: 12,
+    fontWeight: 750,
+    letterSpacing: "0.12em",
+    textTransform: "uppercase",
   },
   title: {
-    fontSize: 30,
-    fontWeight: 700,
-    marginBottom: 10,
+    fontSize: "clamp(32px, 5vw, 44px)",
+    lineHeight: 1.08,
+    fontWeight: 750,
+    margin: "0 0 12px",
     color: "#12241F",
-    letterSpacing: "-0.01em",
+    letterSpacing: "-0.035em",
   },
   desc: {
-    color: "#55606C",
-    fontSize: 14.5,
-    marginBottom: 28,
-    maxWidth: 560,
-    lineHeight: 1.5,
+    color: "#55645F",
+    fontSize: 16,
+    margin: "0 0 34px",
+    maxWidth: 660,
+    lineHeight: 1.65,
   },
   progressWrap: {
     display: "flex",
     alignItems: "center",
-    marginBottom: 40,
+    marginBottom: 32,
+    padding: "16px 18px",
+    border: "1px solid #DCE3E0",
+    borderRadius: 14,
+    background: "#FFFFFF",
+    boxShadow: "0 2px 8px rgba(18, 36, 31, 0.035)",
     flexWrap: "wrap",
-    gap: 4,
+    gap: 5,
   },
   progressItem: {
     display: "flex",
@@ -827,17 +862,17 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 8,
   },
   progressDot: {
-    width: 10,
-    height: 10,
+    width: 9,
+    height: 9,
     borderRadius: "50%",
     flexShrink: 0,
   },
   progressLabel: {
-    fontSize: 12.5,
+    fontSize: 12,
     whiteSpace: "nowrap",
   },
   progressLine: {
-    width: 28,
+    width: 24,
     height: 1,
     background: "#E1E5EA",
     margin: "0 6px",
@@ -845,86 +880,127 @@ const styles: Record<string, React.CSSProperties> = {
   stepBody: {
     minHeight: 200,
   },
+  stepHeading: {
+    marginBottom: 22,
+  },
+  stepNumber: {
+    color: "#B06A13",
+    fontSize: 11,
+    fontWeight: 750,
+    letterSpacing: "0.055em",
+    textTransform: "uppercase",
+  },
+  stepTitle: {
+    margin: "5px 0 6px",
+    color: "#12241F",
+    fontSize: 24,
+    fontWeight: 750,
+    letterSpacing: "-0.025em",
+  },
+  stepHint: {
+    margin: 0,
+    color: "#65736E",
+    fontSize: 13.5,
+    lineHeight: 1.5,
+  },
   grid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-    gap: 16,
+    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+    gap: 18,
   },
   card: {
     background: "#fff",
-    border: "1px solid #E1E5EA",
-    borderRadius: 14,
-    padding: "22px 18px",
+    border: "1px solid #DCE3E0",
+    borderRadius: 16,
+    padding: 22,
+    minHeight: 190,
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    boxShadow: "0 1px 2px rgba(22, 60, 54, 0.04)",
+    justifyContent: "flex-start",
+    boxShadow: "0 2px 8px rgba(18, 36, 31, 0.035)",
     cursor: "pointer",
     textAlign: "left",
     font: "inherit",
   },
   iconBackdrop: {
-    width: 56,
-    height: 56,
-    borderRadius: "50%",
-    background: "radial-gradient(circle at 35% 30%, #EEF5F1 0%, #E3EDE7 100%)",
+    width: 54,
+    height: 54,
+    borderRadius: 14,
+    border: "1px solid #E1E7E4",
+    background: "#F2F6F4",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
+    marginBottom: 20,
   },
   cardTitle: {
-    fontSize: 14.5,
-    fontWeight: 600,
-    color: "#163C36",
-    marginBottom: 4,
+    fontSize: 17,
+    fontWeight: 700,
+    color: "#12241F",
+    margin: "0 0 6px",
+    letterSpacing: "-0.015em",
   },
   cardSubtitle: {
-    fontSize: 12.5,
-    color: "#55606C",
+    fontSize: 13,
+    lineHeight: 1.5,
+    color: "#5B6964",
+    margin: 0,
   },
   choiceGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-    gap: 10,
-    marginBottom: 20,
+    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+    gap: 12,
+    marginBottom: 22,
   },
   choiceButton: {
-    background: "#F4F7F5",
-    border: "1px solid #E1E5EA",
-    borderRadius: 10,
-    padding: "12px 14px",
+    background: "#FFFFFF",
+    border: "1px solid #DCE3E0",
+    borderRadius: 12,
+    padding: "14px 15px",
+    minHeight: 50,
     fontSize: 13.5,
-    fontWeight: 500,
-    color: "#163C36",
+    fontWeight: 650,
+    color: "#243A33",
     cursor: "pointer",
     textAlign: "left",
-    transition: "background 0.15s ease",
+    transition: "background 0.15s ease, border-color 0.15s ease, transform 0.15s ease",
   },
   skipRow: {
     display: "flex",
     alignItems: "center",
     gap: 10,
-    marginBottom: 16,
+    width: "fit-content",
+    marginBottom: 18,
+    padding: "8px 10px 8px 13px",
+    border: "1px solid #E1E7E4",
+    borderRadius: 12,
+    background: "#FAFBFA",
   },
   skipText: {
     fontSize: 13,
-    color: "#8A9199",
+    color: "#71807A",
   },
   skipButton: {
-    background: "none",
-    border: "1px solid #E1E5EA",
+    background: "#FFFFFF",
+    border: "1px solid #D8E0DD",
     borderRadius: 999,
     padding: "5px 14px",
     fontSize: 12.5,
-    color: "#163C36",
+    color: "#98601A",
+    fontWeight: 700,
     cursor: "pointer",
   },
   form: {
     display: "flex",
     flexDirection: "column",
-    gap: 16,
-    maxWidth: 560,
+    gap: 18,
+    maxWidth: 680,
+    padding: 24,
+    border: "1px solid #DCE3E0",
+    borderRadius: 16,
+    background: "#FFFFFF",
+    boxShadow: "0 2px 8px rgba(18, 36, 31, 0.035)",
   },
   fieldWrap: {
     display: "flex",
@@ -933,25 +1009,33 @@ const styles: Record<string, React.CSSProperties> = {
   },
   fieldLabel: {
     fontSize: 13,
-    fontWeight: 600,
+    fontWeight: 700,
     color: "#163C36",
   },
   input: {
-    border: "1px solid #E1E5EA",
-    borderRadius: 8,
-    padding: "10px 12px",
-    fontSize: 13.5,
+    minHeight: 46,
+    border: "1px solid #D8E0DD",
+    borderRadius: 10,
+    padding: "10px 13px",
+    fontSize: 14,
     outline: "none",
+    color: "#12241F",
+    background: "#FFFFFF",
+    transition: "border-color 0.16s ease, box-shadow 0.16s ease",
   },
   textarea: {
-    border: "1px solid #E1E5EA",
-    borderRadius: 8,
-    padding: "10px 12px",
-    fontSize: 13.5,
+    border: "1px solid #D8E0DD",
+    borderRadius: 10,
+    padding: "11px 13px",
+    fontSize: 14,
     outline: "none",
-    minHeight: 70,
+    minHeight: 92,
     resize: "vertical",
     fontFamily: "inherit",
+    color: "#12241F",
+    background: "#FFFFFF",
+    lineHeight: 1.5,
+    transition: "border-color 0.16s ease, box-shadow 0.16s ease",
   },
   navRow: {
     display: "flex",
@@ -960,10 +1044,11 @@ const styles: Record<string, React.CSSProperties> = {
     marginTop: 8,
   },
   backButton: {
-    background: "none",
-    border: "1px solid #E1E5EA",
-    borderRadius: 999,
-    padding: "10px 16px",
+    minHeight: 44,
+    background: "#FFFFFF",
+    border: "1px solid #CBD6D2",
+    borderRadius: 10,
+    padding: "10px 15px",
     fontSize: 13.5,
     fontWeight: 600,
     color: "#163C36",
@@ -973,11 +1058,12 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 6,
   },
   nextButton: {
+    minHeight: 44,
     background: "#163C36",
     color: "#fff",
     border: "none",
-    borderRadius: 999,
-    padding: "10px 18px",
+    borderRadius: 10,
+    padding: "10px 16px",
     fontSize: 13.5,
     fontWeight: 600,
     cursor: "pointer",
@@ -986,11 +1072,12 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 6,
   },
   nextButtonDisabled: {
-    background: "#C9D6D1",
-    color: "#fff",
+    minHeight: 44,
+    background: "#E7ECEA",
+    color: "#8A9490",
     border: "none",
-    borderRadius: 999,
-    padding: "10px 18px",
+    borderRadius: 10,
+    padding: "10px 16px",
     fontSize: 13.5,
     fontWeight: 600,
     cursor: "not-allowed",
@@ -999,24 +1086,29 @@ const styles: Record<string, React.CSSProperties> = {
     gap: 6,
   },
   review: {
-    maxWidth: 560,
+    maxWidth: 680,
+    padding: 24,
+    border: "1px solid #DCE3E0",
+    borderRadius: 16,
+    background: "#FFFFFF",
+    boxShadow: "0 2px 8px rgba(18, 36, 31, 0.035)",
   },
   reviewRow: {
     display: "flex",
     flexDirection: "column",
     gap: 2,
-    padding: "10px 0",
-    borderBottom: "1px solid #F0F2F1",
+    padding: "12px 0",
+    borderBottom: "1px solid #EDF1EF",
   },
   reviewLabel: {
-    fontSize: 12,
-    color: "#8A9199",
-    fontWeight: 600,
+    fontSize: 11,
+    color: "#B06A13",
+    fontWeight: 750,
     textTransform: "uppercase",
     letterSpacing: "0.03em",
   },
   reviewValue: {
-    fontSize: 14,
+    fontSize: 14.5,
     color: "#12241F",
     whiteSpace: "pre-wrap",
   },
