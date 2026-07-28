@@ -126,10 +126,12 @@ const FULFILMENT: PlatformOverride = { projectId: "11705", issueTypeId: "10007" 
 const HEALTH_BOARD: PlatformOverride = { projectId: "11738", issueTypeId: "10007" };
 const SAP_DIGITAL: PlatformOverride = { projectId: "14063", issueTypeId: "10007" };
 const BI_BOARD: PlatformOverride = { projectId: "14464", issueTypeId: "10007" };
-const BRAZE_PROJECT: PlatformOverride = {
-  projectId: IT_REQUESTS_PROJECT,
-  issueTypeId: IT_REQUESTS_ISSUETYPE,
-};
+const NEXT_GEN_FULFILMENT: PlatformOverride = { projectId: "11342", issueTypeId: "11731" };
+const CUSTOMER_ENGAGEMENT_DATA: PlatformOverride = { projectId: "12670", issueTypeId: "10007" };
+const CUSTOMER_ANALYTICS: PlatformOverride = { projectId: "14331", issueTypeId: "10007" };
+const SECURITY_BOARD: PlatformOverride = { projectId: "12035", issueTypeId: "10007" };
+const GROUP_REPORTING: PlatformOverride = { projectId: "13996", issueTypeId: "10007" };
+const BRAZE_PROJECT: PlatformOverride = { projectId: "10086", issueTypeId: "10215" };
 
 const SEVERITY_PRIORITY: Record<string, string> = {
   Critical: "10033",
@@ -664,12 +666,12 @@ function getProblemTypes(feature: Feature): string[] {
     feature.problemTypes ??
     PROBLEM_TYPES[FEATURE_PROBLEM_GROUP[feature.id] ?? "backend"];
 
-  return [
-    ...new Set([
-      ...specificProblems,
-      ...getCommonProblemTypes(feature.name),
-    ].filter((problem) => !/^Other(?:\s|$)/i.test(problem))),
-  ].slice(0, 20);
+  const filteredProblems = [
+    ...specificProblems,
+    ...getCommonProblemTypes(feature.name),
+  ].filter((problem) => !/^Other(?:\s|$)/i.test(problem));
+
+  return [...new Set(filteredProblems)].slice(0, 20);
 }
 
 const PLATFORMS = [
@@ -695,31 +697,31 @@ const BUSINESS_AREAS: BusinessArea[] = [
       { id: "cart", name: "Cart", icon: ShoppingCart, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
       { id: "checkout", name: "Checkout", icon: CreditCard, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
       { id: "payment", name: "Payment", icon: Wallet, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
-      { id: "product-catalogue", name: "Product Catalogue", icon: Package, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "product-details", name: "Product Details", icon: FileText, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
+      { id: "product-catalogue", name: "Product Catalogue", icon: Package, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "product-details", name: "Product Details", icon: FileText, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
       {
         id: "commerce-search",
         name: "Search",
         icon: Search,
         description: "",
-        jiraProjectId: "13332",
-        jiraIssueTypeId: "12184",
+        jiraProjectId: CORE.projectId,
+        jiraIssueTypeId: CORE.issueTypeId,
         platformProjectMap: { app: CORE, web: SPARTACUS_WEB },
       },
       { id: "wishlist", name: "Wishlist", icon: Heart, description: "", jiraProjectId: SPARTACUS_WEB.projectId, jiraIssueTypeId: SPARTACUS_WEB.issueTypeId },
       { id: "orders", name: "Orders", icon: ClipboardList, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
-      { id: "returns", name: "Returns", icon: Undo2, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
+      { id: "returns", name: "Returns", icon: Undo2, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
       {
         id: "commerce-promotions",
         name: "Promotions",
         icon: BadgePercent,
         description: "",
-        jiraProjectId: "13332",
-        jiraIssueTypeId: "12184",
+        jiraProjectId: SHOPPER.projectId,
+        jiraIssueTypeId: SHOPPER.issueTypeId,
         platformProjectMap: { app: SHOPPER, web: SPARTACUS_WEB },
       },
-      { id: "stock-availability", name: "Stock Availability", icon: PackageSearch, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "reviews", name: "Reviews", icon: Star, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
+      { id: "stock-availability", name: "Stock Availability", icon: PackageSearch, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "reviews", name: "Reviews", icon: Star, description: "", jiraProjectId: CUSTOMER_ANALYTICS.projectId, jiraIssueTypeId: CUSTOMER_ANALYTICS.issueTypeId },
     ],
   },
   {
@@ -741,13 +743,13 @@ const BUSINESS_AREAS: BusinessArea[] = [
     icon: Gift,
     description: "Loyalty programme",
     features: [
-      { id: "rewards-balance", name: "Rewards Balance", icon: Wallet, description: "", jiraProjectId: "10054", jiraIssueTypeId: "11308" },
-      { id: "points", name: "Points", icon: Star, description: "", jiraProjectId: "10054", jiraIssueTypeId: "11308" },
-      { id: "membership", name: "Membership", icon: CreditCard, description: "", jiraProjectId: "10054", jiraIssueTypeId: "11308" },
-      { id: "digital-card", name: "Digital Card", icon: CreditCard, description: "", jiraProjectId: "10054", jiraIssueTypeId: "11308" },
-      { id: "br-promotions", name: "Promotions", icon: BadgePercent, description: "", jiraProjectId: "10054", jiraIssueTypeId: "11308" },
-      { id: "vouchers", name: "Vouchers", icon: Ticket, description: "", jiraProjectId: "10054", jiraIssueTypeId: "11308" },
-      { id: "rewards-history", name: "Rewards History", icon: History, description: "", jiraProjectId: "10054", jiraIssueTypeId: "11308" },
+      { id: "rewards-balance", name: "Rewards Balance", icon: Wallet, description: "", jiraProjectId: BRAZE_PROJECT.projectId, jiraIssueTypeId: BRAZE_PROJECT.issueTypeId },
+      { id: "points", name: "Points", icon: Star, description: "", jiraProjectId: BRAZE_PROJECT.projectId, jiraIssueTypeId: BRAZE_PROJECT.issueTypeId },
+      { id: "membership", name: "Membership", icon: CreditCard, description: "", jiraProjectId: BRAZE_PROJECT.projectId, jiraIssueTypeId: BRAZE_PROJECT.issueTypeId },
+      { id: "digital-card", name: "Digital Card", icon: CreditCard, description: "", jiraProjectId: BRAZE_PROJECT.projectId, jiraIssueTypeId: BRAZE_PROJECT.issueTypeId },
+      { id: "br-promotions", name: "Promotions", icon: BadgePercent, description: "", jiraProjectId: BRAZE_PROJECT.projectId, jiraIssueTypeId: BRAZE_PROJECT.issueTypeId },
+      { id: "vouchers", name: "Vouchers", icon: Ticket, description: "", jiraProjectId: BRAZE_PROJECT.projectId, jiraIssueTypeId: BRAZE_PROJECT.issueTypeId },
+      { id: "rewards-history", name: "Rewards History", icon: History, description: "", jiraProjectId: BRAZE_PROJECT.projectId, jiraIssueTypeId: BRAZE_PROJECT.issueTypeId },
     ],
   },
   {
@@ -756,13 +758,13 @@ const BUSINESS_AREAS: BusinessArea[] = [
     icon: Truck,
     description: "Deliveries & fulfilment",
     features: [
-      { id: "address", name: "Address", icon: MapPin, description: "", jiraProjectId: CORE.projectId, jiraIssueTypeId: CORE.issueTypeId },
-      { id: "delivery-tracking", name: "Delivery Tracking", icon: Truck, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
-      { id: "delivery-slots", name: "Delivery Slots", icon: Truck, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
-      { id: "click-collect", name: "Click & Collect", icon: PackageCheck, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
-      { id: "fulfilment", name: "Fulfilment", icon: PackageCheck, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
-      { id: "store-locator", name: "Store Locator", icon: Navigation, description: "", jiraProjectId: CORE.projectId, jiraIssueTypeId: CORE.issueTypeId },
-      { id: "courier-updates", name: "Courier Updates", icon: Truck, description: "", jiraProjectId: FULFILMENT.projectId, jiraIssueTypeId: FULFILMENT.issueTypeId },
+      { id: "address", name: "Address", icon: MapPin, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "delivery-tracking", name: "Delivery Tracking", icon: Truck, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "delivery-slots", name: "Delivery Slots", icon: Truck, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "click-collect", name: "Click & Collect", icon: PackageCheck, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "fulfilment", name: "Fulfilment", icon: PackageCheck, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "store-locator", name: "Store Locator", icon: Navigation, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
+      { id: "courier-updates", name: "Courier Updates", icon: Truck, description: "", jiraProjectId: NEXT_GEN_FULFILMENT.projectId, jiraIssueTypeId: NEXT_GEN_FULFILMENT.issueTypeId },
     ],
   },
   {
@@ -771,14 +773,14 @@ const BUSINESS_AREAS: BusinessArea[] = [
     icon: User,
     description: "Accounts & authentication",
     features: [
-      { id: "login", name: "Login", icon: LogIn, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "sign-up", name: "Sign Up", icon: UserPlus, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "password-reset", name: "Password Reset", icon: KeyRound, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "otp-verification", name: "OTP Verification", icon: ShieldCheck, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "profile", name: "Profile", icon: User, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "customer-notifications", name: "Notifications", icon: Bell, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "customer-settings", name: "Settings", icon: Settings, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
-      { id: "account-verification", name: "Account Verification", icon: BadgeCheck, description: "", jiraProjectId: "13332", jiraIssueTypeId: "12184" },
+      { id: "login", name: "Login", icon: LogIn, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
+      { id: "sign-up", name: "Sign Up", icon: UserPlus, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
+      { id: "password-reset", name: "Password Reset", icon: KeyRound, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
+      { id: "otp-verification", name: "OTP Verification", icon: ShieldCheck, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
+      { id: "profile", name: "Profile", icon: User, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
+      { id: "customer-notifications", name: "Notifications", icon: Bell, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
+      { id: "customer-settings", name: "Settings", icon: Settings, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
+      { id: "account-verification", name: "Account Verification", icon: BadgeCheck, description: "", jiraProjectId: CUSTOMER_ENGAGEMENT_DATA.projectId, jiraIssueTypeId: CUSTOMER_ENGAGEMENT_DATA.issueTypeId },
     ],
   },
   {
@@ -813,7 +815,7 @@ const BUSINESS_AREAS: BusinessArea[] = [
       },
       { id: "backend", name: "Backend", icon: Server, description: "", jiraProjectId: SAP_DIGITAL.projectId, jiraIssueTypeId: SAP_DIGITAL.issueTypeId },
       { id: "api", name: "API", icon: Plug, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
-      { id: "security", name: "Security", icon: Shield, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
+      { id: "security", name: "Security", icon: Shield, description: "", jiraProjectId: SECURITY_BOARD.projectId, jiraIssueTypeId: SECURITY_BOARD.issueTypeId },
       { id: "technical-analytics", name: "Analytics", icon: BarChart3, description: "", jiraProjectId: BI_BOARD.projectId, jiraIssueTypeId: BI_BOARD.issueTypeId },
       { id: "crash", name: "Crash", icon: AlertTriangle, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
       { id: "infrastructure", name: "Infrastructure", icon: Cpu, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
@@ -825,11 +827,11 @@ const BUSINESS_AREAS: BusinessArea[] = [
     icon: BarChart3,
     description: "Dashboards & analytics",
     features: [
-      { id: "dashboards", name: "Dashboards", icon: LayoutDashboard, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
-      { id: "reports", name: "Reports", icon: FileText, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
-      { id: "exports", name: "Exports", icon: Download, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
-      { id: "metrics", name: "Metrics", icon: Activity, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
-      { id: "business-intelligence", name: "Business Intelligence", icon: PieChart, description: "", jiraProjectId: IT_REQUESTS_PROJECT, jiraIssueTypeId: IT_REQUESTS_ISSUETYPE },
+      { id: "dashboards", name: "Dashboards", icon: LayoutDashboard, description: "", jiraProjectId: GROUP_REPORTING.projectId, jiraIssueTypeId: GROUP_REPORTING.issueTypeId },
+      { id: "reports", name: "Reports", icon: FileText, description: "", jiraProjectId: GROUP_REPORTING.projectId, jiraIssueTypeId: GROUP_REPORTING.issueTypeId },
+      { id: "exports", name: "Exports", icon: Download, description: "", jiraProjectId: GROUP_REPORTING.projectId, jiraIssueTypeId: GROUP_REPORTING.issueTypeId },
+      { id: "metrics", name: "Metrics", icon: Activity, description: "", jiraProjectId: GROUP_REPORTING.projectId, jiraIssueTypeId: GROUP_REPORTING.issueTypeId },
+      { id: "business-intelligence", name: "Business Intelligence", icon: PieChart, description: "", jiraProjectId: GROUP_REPORTING.projectId, jiraIssueTypeId: GROUP_REPORTING.issueTypeId },
     ],
   },
   {
@@ -875,13 +877,16 @@ function buildJiraUrl(area: BusinessArea, feature: Feature, answers: WizardAnswe
   let effectiveProjectId = feature.jiraProjectId;
   let effectiveIssueTypeId = feature.jiraIssueTypeId;
 
-  if (feature.platformProjectMap && answers.platform) {
+  // Website issues always belong to the Spartacus Web project, regardless
+  // of the selected business area or feature.
+  if (answers.platform === "Website") {
+    effectiveProjectId = SPARTACUS_WEB.projectId;
+    effectiveIssueTypeId = SPARTACUS_WEB.issueTypeId;
+  } else if (feature.platformProjectMap && answers.platform) {
     const group =
       answers.platform === "Android" || answers.platform === "iPhone"
         ? "app"
-        : answers.platform === "Website"
-          ? "web"
-          : null;
+        : null;
     const override = group ? feature.platformProjectMap[group] : undefined;
     if (override) {
       effectiveProjectId = override.projectId;
@@ -1137,7 +1142,7 @@ export default function BugloggingGrid() {
       <style>{`
         .icon-card { transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
         .icon-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(22, 60, 54, 0.10); border-color: #C9D6D1; }
-        .choice-btn:hover { background: #EAF1EE; }
+        .choice-btn:hover { background: #FFFFFF; border-color: #C9D6D1; }
       `}</style>
     </main>
   );
@@ -1338,7 +1343,7 @@ const styles: Record<string, React.CSSProperties> = {
   cardTitle: { fontSize: 14.5, fontWeight: 600, color: "#163C36", marginBottom: 4 },
   cardSubtitle: { fontSize: 12.5, color: "#55645F" },
   choiceGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10, marginBottom: 20 },
-  choiceButton: { background: "#F4F7F5", border: "1px solid #E1E5EA", borderRadius: 10, padding: "12px 14px", fontSize: 13.5, fontWeight: 500, color: "#163C36", cursor: "pointer", textAlign: "left", transition: "background 0.15s ease", fontFamily: "inherit" },
+  choiceButton: { background: "#FFFFFF", border: "1px solid #E1E5EA", borderRadius: 10, padding: "12px 14px", fontSize: 13.5, fontWeight: 500, color: "#163C36", cursor: "pointer", textAlign: "left", transition: "background 0.15s ease, border-color 0.15s ease", fontFamily: "inherit" },
   customProblemBox: { background: "#fff", border: "1px solid #E1E5EA", borderRadius: 10, padding: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 },
   customProblemTitle: { color: "#163C36", fontSize: 13.5, fontWeight: 600 },
   customProblemHint: { color: "#55645F", fontSize: 12.5, marginTop: 3 },
