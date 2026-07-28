@@ -651,7 +651,11 @@ function getCommonProblemTypes(featureName: string): string[] {
     `${featureName} layout or visual issue`,
     `${featureName} issue happens intermittently`,
     `${featureName} stopped working after an update`,
-    `Other ${featureName} issue`,
+    `${featureName} shows outdated information`,
+    `${featureName} doesn't respond to input`,
+    `${featureName} works on one device but not another`,
+    `${featureName} works on one platform but not another`,
+    `${featureName} returns to the previous screen unexpectedly`,
   ];
 }
 
@@ -664,7 +668,7 @@ function getProblemTypes(feature: Feature): string[] {
     ...new Set([
       ...specificProblems,
       ...getCommonProblemTypes(feature.name),
-    ]),
+    ].filter((problem) => !/^Other(?:\s|$)/i.test(problem))),
   ].slice(0, 20);
 }
 
@@ -947,6 +951,7 @@ export default function BugloggingGrid() {
   const [selectedArea, setSelectedArea] = useState<BusinessArea | null>(null);
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [answers, setAnswers] = useState<WizardAnswers>(EMPTY_ANSWERS);
+  const [customProblem, setCustomProblem] = useState("");
   const step = STEP_ORDER[stepIndex];
 
   function goTo(index: number) {
@@ -958,15 +963,17 @@ export default function BugloggingGrid() {
     setSelectedArea(null);
     setSelectedFeature(null);
     setAnswers(EMPTY_ANSWERS);
+    setCustomProblem("");
   }
 
   function pickArea(area: BusinessArea) {
     setSelectedArea(area);
     setAnswers(EMPTY_ANSWERS);
+    setCustomProblem("");
 
     if (area.id === "other") {
       setSelectedFeature(area.features[0]);
-      goTo(STEP_ORDER.indexOf("description"));
+      goTo(STEP_ORDER.indexOf("platform"));
       return;
     }
 
@@ -977,11 +984,25 @@ export default function BugloggingGrid() {
   function pickFeature(feature: Feature) {
     setSelectedFeature(feature);
     setAnswers(EMPTY_ANSWERS);
+    setCustomProblem("");
+    goTo(stepIndex + 1);
+  }
+
+  function pickProblem(problem: string) {
+    const trimmedProblem = problem.trim();
+    if (!trimmedProblem) return;
+
+    setAnswers((a) => ({
+      ...a,
+      problem: trimmedProblem,
+      platform: null,
+      severity: null,
+    }));
     goTo(stepIndex + 1);
   }
 
   function goBack() {
-    if (selectedArea?.id === "other" && step === "description") {
+    if (selectedArea?.id === "other" && step === "platform") {
       reset();
       return;
     }
@@ -1029,18 +1050,20 @@ export default function BugloggingGrid() {
         )}
 
         {step === "problem" && selectedFeature && (
-          <ChoiceList
-            options={getProblemTypes(selectedFeature)}
-            onPick={(problem) => {
-              setAnswers((a) => ({
-                ...a,
-                problem,
-                platform: null,
-                severity: null,
-              }));
-              goTo(stepIndex + 1);
-            }}
-          />
+          <>
+            <ChoiceList
+              options={getProblemTypes(selectedFeature)}
+              onPick={(problem) => {
+                setCustomProblem("");
+                pickProblem(problem);
+              }}
+            />
+            <CustomProblemBox
+              value={customProblem}
+              onChange={setCustomProblem}
+              onSubmit={() => pickProblem(customProblem)}
+            />
+          </>
         )}
 
         {step === "platform" && (
@@ -1144,8 +1167,9 @@ function ProgressBar({
     <div style={styles.progressWrap}>
       {STEP_ORDER.map((s, i) => {
         const isCompleted = i < currentIndex;
-        const label = isCompleted && selectedLabels[s]
-          ? selectedLabels[s]
+        const selectedValue = isCompleted ? selectedLabels[s] : undefined;
+        const label = selectedValue
+          ? `${STEP_LABELS[s]}: ${selectedValue}`
           : STEP_LABELS[s];
 
         return (
@@ -1195,6 +1219,48 @@ function ChoiceList({ options, onPick }: { options: string[]; onPick: (value: st
   );
 }
 
+function CustomProblemBox({
+  value,
+  onChange,
+  onSubmit,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+}) {
+  const canContinue = value.trim().length > 0;
+
+  return (
+    <div style={styles.customProblemBox}>
+      <div>
+        <div style={styles.customProblemTitle}>Other problem</div>
+        <div style={styles.customProblemHint}>
+          If your error isn&apos;t listed, describe it below.
+        </div>
+      </div>
+      <div style={styles.customProblemRow}>
+        <input
+          aria-label="Describe another problem"
+          style={styles.customProblemInput}
+          value={value}
+          placeholder="Type the problem you experienced"
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && canContinue) onSubmit();
+          }}
+        />
+        <button
+          style={canContinue ? styles.nextButton : styles.nextButtonDisabled}
+          disabled={!canContinue}
+          onClick={onSubmit}
+        >
+          Continue <ArrowRight size={16} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function SkipNote({ onSkip }: { onSkip: () => void }) {
   return (
     <div style={styles.skipRow}>
@@ -1237,36 +1303,61 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  main: { maxWidth: 1080, margin: "0 auto", padding: "56px 32px 80px" },
-  title: { fontSize: 30, fontWeight: 700, marginBottom: 10, color: "#12241F", letterSpacing: "-0.01em" },
-  desc: { color: "#55606C", fontSize: 14.5, marginBottom: 28, maxWidth: 560, lineHeight: 1.5 },
+  main: {
+    maxWidth: 1080,
+    margin: "0 auto",
+    padding: "56px 32px 80px",
+    color: "#11241F",
+    fontFamily:
+      'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  },
+  title: {
+    fontSize: 48,
+    lineHeight: 1.08,
+    fontWeight: 700,
+    marginBottom: 18,
+    color: "#11241F",
+    letterSpacing: "-0.035em",
+  },
+  desc: {
+    color: "#55645F",
+    fontSize: 18,
+    marginBottom: 32,
+    maxWidth: 720,
+    lineHeight: 1.55,
+  },
   progressWrap: { display: "flex", alignItems: "center", marginBottom: 40, flexWrap: "wrap", gap: 4 },
   progressItem: { display: "flex", alignItems: "center", gap: 8 },
   progressDot: { width: 10, height: 10, borderRadius: "50%", flexShrink: 0 },
-  progressLabel: { fontSize: 12.5, whiteSpace: "nowrap", maxWidth: 130, overflow: "hidden", textOverflow: "ellipsis" },
+  progressLabel: { fontSize: 12.5, whiteSpace: "nowrap" },
   progressLine: { width: 28, height: 1, background: "#E1E5EA", margin: "0 6px" },
   stepBody: { minHeight: 200 },
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 },
   card: { background: "#fff", border: "1px solid #E1E5EA", borderRadius: 14, padding: "22px 18px", display: "flex", flexDirection: "column", alignItems: "flex-start", boxShadow: "0 1px 2px rgba(22, 60, 54, 0.04)", cursor: "pointer", textAlign: "left", font: "inherit" },
   iconBackdrop: { width: 56, height: 56, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #EEF5F1 0%, #E3EDE7 100%)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 },
   cardTitle: { fontSize: 14.5, fontWeight: 600, color: "#163C36", marginBottom: 4 },
-  cardSubtitle: { fontSize: 12.5, color: "#55606C" },
+  cardSubtitle: { fontSize: 12.5, color: "#55645F" },
   choiceGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10, marginBottom: 20 },
-  choiceButton: { background: "#F4F7F5", border: "1px solid #E1E5EA", borderRadius: 10, padding: "12px 14px", fontSize: 13.5, fontWeight: 500, color: "#163C36", cursor: "pointer", textAlign: "left", transition: "background 0.15s ease" },
+  choiceButton: { background: "#F4F7F5", border: "1px solid #E1E5EA", borderRadius: 10, padding: "12px 14px", fontSize: 13.5, fontWeight: 500, color: "#163C36", cursor: "pointer", textAlign: "left", transition: "background 0.15s ease", fontFamily: "inherit" },
+  customProblemBox: { background: "#fff", border: "1px solid #E1E5EA", borderRadius: 10, padding: 16, display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 },
+  customProblemTitle: { color: "#163C36", fontSize: 13.5, fontWeight: 600 },
+  customProblemHint: { color: "#55645F", fontSize: 12.5, marginTop: 3 },
+  customProblemRow: { display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" },
+  customProblemInput: { flex: "1 1 280px", minWidth: 0, border: "1px solid #E1E5EA", borderRadius: 8, padding: "10px 12px", fontSize: 13.5, outline: "none", fontFamily: "inherit" },
   skipRow: { display: "flex", alignItems: "center", gap: 10, marginBottom: 16 },
   skipText: { fontSize: 13, color: "#8A9199" },
-  skipButton: { background: "none", border: "1px solid #E1E5EA", borderRadius: 999, padding: "5px 14px", fontSize: 12.5, color: "#163C36", cursor: "pointer" },
+  skipButton: { background: "none", border: "1px solid #E1E5EA", borderRadius: 999, padding: "5px 14px", fontSize: 12.5, color: "#163C36", cursor: "pointer", fontFamily: "inherit" },
   form: { display: "flex", flexDirection: "column", gap: 16, maxWidth: 560 },
   fieldWrap: { display: "flex", flexDirection: "column", gap: 6 },
   fieldLabel: { fontSize: 13, fontWeight: 600, color: "#163C36" },
-  input: { border: "1px solid #E1E5EA", borderRadius: 8, padding: "10px 12px", fontSize: 13.5, outline: "none" },
+  input: { border: "1px solid #E1E5EA", borderRadius: 8, padding: "10px 12px", fontSize: 13.5, outline: "none", fontFamily: "inherit" },
   textarea: { border: "1px solid #E1E5EA", borderRadius: 8, padding: "10px 12px", fontSize: 13.5, outline: "none", minHeight: 70, resize: "vertical", fontFamily: "inherit" },
   navRow: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 },
-  backButton: { background: "none", border: "1px solid #E1E5EA", borderRadius: 999, padding: "10px 16px", fontSize: 13.5, fontWeight: 600, color: "#163C36", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 },
-  nextButton: { background: "#163C36", color: "#fff", border: "none", borderRadius: 999, padding: "10px 18px", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 },
-  nextButtonDisabled: { background: "#C9D6D1", color: "#fff", border: "none", borderRadius: 999, padding: "10px 18px", fontSize: 13.5, fontWeight: 600, cursor: "not-allowed", display: "flex", alignItems: "center", gap: 6 },
+  backButton: { background: "none", border: "1px solid #E1E5EA", borderRadius: 999, padding: "10px 16px", fontSize: 13.5, fontWeight: 600, color: "#163C36", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" },
+  nextButton: { background: "#163C36", color: "#fff", border: "none", borderRadius: 999, padding: "10px 18px", fontSize: 13.5, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" },
+  nextButtonDisabled: { background: "#C9D6D1", color: "#fff", border: "none", borderRadius: 999, padding: "10px 18px", fontSize: 13.5, fontWeight: 600, cursor: "not-allowed", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" },
   review: { maxWidth: 560 },
   reviewRow: { display: "flex", flexDirection: "column", gap: 2, padding: "10px 0", borderBottom: "1px solid #F0F2F1" },
   reviewLabel: { fontSize: 12, color: "#8A9199", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.03em" },
-  reviewValue: { fontSize: 14, color: "#12241F", whiteSpace: "pre-wrap" },
+  reviewValue: { fontSize: 14, color: "#11241F", whiteSpace: "pre-wrap" },
 };
