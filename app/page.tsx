@@ -1,12 +1,14 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import HomeContent from "@/components/HomeContent";
+import SelfOnboarding from "@/components/SelfOnboarding";
+import FormsGrid from "@/components/FormsGrid";
 
-export default function HomePage() {
+export default function SelfOnboardingPage() {
   return (
     <div>
       <Navbar />
-      <HomeContent />
+      <SelfOnboarding />
+      <FormsGrid />
       <Footer />
     </div>
   );
