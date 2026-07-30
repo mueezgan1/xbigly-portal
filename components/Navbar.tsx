@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { label: "Self-Onboarding", href: "/self-onboarding" },
   { label: "Access", href: "/app-access" },
   { label: "Bug Logging", href: "/bug-logging"},
-  { label: "Dev Resources", href: "/dev-resources" },
+  //{ label: "Dev Resources", href: "/dev-resources" },
 ];
 
 export default function Navbar() {
