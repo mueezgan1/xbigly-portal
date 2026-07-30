@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { label: "Self-Onboarding", href: "/self-onboarding" },
   { label: "Access", href: "/app-access" },
   { label: "Bug Logging", href: "/bug-logging"},
+  { label: "Dev Resources", href: "/dev-resources" },
 ];
 
 export default function Navbar() {
@@ -17,8 +18,9 @@ export default function Navbar() {
   return (
     <div style={styles.topbar}>
       <Link href="/" style={styles.brand}>
-        <div style={styles.brandMark}>X</div>
-        Xbigly Helpdesk
+        <img src="/logo.png" alt="Xbigly Labs" style={styles.logoImg} />
+        <span style={styles.brandDivider} />
+        Helpdesk
       </Link>
       <nav style={styles.nav}>
         {NAV_LINKS.map((link) => {
@@ -65,17 +67,15 @@ const styles: Record<string, React.CSSProperties> = {
     fontSize: 18,
     textDecoration: "none",
   },
-  brandMark: {
-    width: 28,
-    height: 28,
-    borderRadius: 7,
-    background: "#D98E2E",
-    color: "#163C36",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontWeight: 700,
-    fontSize: 14,
+  logoImg: {
+    height: 34,
+    width: "auto",
+    display: "block",
+  },
+  brandDivider: {
+    width: 1,
+    height: 22,
+    background: "rgba(255,255,255,0.25)",
   },
   nav: {
     display: "flex",
