@@ -1,4 +1,4 @@
-"use client";
+/*"use client";
 
 import { useState } from "react";
 import {
@@ -344,3 +344,4 @@ const styles: Record<string, React.CSSProperties> = {
     color: "#11241F",
   },
 };
+*/
